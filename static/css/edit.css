@@ -1,0 +1,105 @@
+.edit-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 80vh;
+}
+
+.page-title {
+    margin-bottom: 25px;
+    color: #333;
+}
+
+.styled-form {
+    background: white;
+    padding: 40px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    width: 400px;
+}
+
+.styled-form div {
+    margin-bottom: 15px;
+}
+
+.styled-form label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+.styled-form input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 16px;
+}
+
+.button-group {
+    display: flex;
+    justify-content: center; 
+    gap: 15px;           
+    width: 100%;        
+}
+
+.btn-submit, 
+.link-cancel {
+    flex: none;    
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 45px;
+    width: 180px;        
+    padding: 0;         
+    box-sizing: border-box;  
+    border-radius: 6px;
+    font-size: 16px;
+    cursor: pointer;
+    border: none;
+    transition: 0.3s;
+    text-decoration: none;
+}
+
+.btn-submit {
+    background-color: #28a745;
+    color: white;
+    font-weight: bold;
+}
+
+.btn-submit:hover {
+    background-color: #218838;
+}
+
+.link-cancel {
+    background-color: #6c757d;
+    color: white;
+}
+
+.link-cancel:hover {
+    background-color: #5a6268;
+    text-decoration: none !important;
+}
+
+.input-symbol {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.symbol {
+    position: absolute;
+    left: 12px;   
+    top: 21px;        
+    transform: translateY(-50%);
+    color: green;
+    font-weight: bold;
+    pointer-events: none;
+    z-index: 2;    
+}
+
+.input-symbol input {
+    padding-left: 24px;
+}

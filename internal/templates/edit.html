@@ -1,0 +1,33 @@
+{{ define "title" }}Edit Product{{ end }}
+
+{{define "styles"}}
+    <link rel="stylesheet" href="/static/css/edit.css">
+{{end}}
+
+{{ define "content" }}
+<div class="edit-page">
+  <h1 class="page-title">Edit Product</h1>
+
+  <div class="form-container">
+    <form action="/products/{{.ID}}/edit" method="post" class="styled-form">
+      <div>
+        <label for="name">Name:</label>
+        <input type="text" name="name" id="name" value="{{.Name}}" required>
+      </div>
+
+      <div>
+        <label for="price">Price:</label>
+        <div class="input-symbol">
+          <span class="symbol">$</span>
+          <input type="number" name="price" id="price" value="{{.Price}}" required>
+        </div>
+      </div>
+
+      <div class="button-group">
+        <button type="submit" class="btn-submit">Save</button>
+        <a href="/" class="link-cancel">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{{ end }}

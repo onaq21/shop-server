@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html len="en">
+  <head>
+    <meta charset="utf-8">
+    <title>{{block "title" .}}Default title{{end}}</title>
+    <link rel="stylesheet" href="/static/css/base.css">
+    {{block "styles" .}}{{end}} </head>
+  </head>
+  <body>
+    {{block "content".}}Page not found or content not specified{{ end }}
+  </body>
+</html>
