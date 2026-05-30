@@ -4,8 +4,6 @@ A web-based shop application written in Go with user authentication and product 
 Users can register, log in, and manage products through a clean HTML/CSS interface rendered on the server.  
 The project focuses on backend development, clean architecture, and JWT-based authentication.
  
-> ⚠️ **This project is still in development.** Upcoming features are listed [below](#-coming-soon).
- 
 ---
  
 ## 📚 Contents
@@ -18,8 +16,9 @@ The project focuses on backend development, clean architecture, and JWT-based au
     - [Sign Up](#sign-up)
     - [Home](#home)
     - [Edit Product](#edit-product)
+    - [Cart](#cart)
   - [🔐 Authentication](#-authentication)
-  - [🚧 Coming Soon](#-coming-soon)
+  - [🛒 Shopping Cart](#-shopping-cart)
 - [🧱 Tech Stack](#-tech-stack)
   - [Backend](#backend)
   - [Frontend](#frontend)
@@ -39,6 +38,7 @@ The project focuses on backend development, clean architecture, and JWT-based au
 - Password hashing with bcrypt
 - Protected routes — only authenticated users can access products
 - Create, view, edit, and delete products
+- User-linked shopping cart with quantity management
 - SQLite database with proper constraints and foreign keys
 - HTML templates using Go's `html/template`
 - Clean separation of concerns (handlers / storage / auth / config)
@@ -59,6 +59,9 @@ The project focuses on backend development, clean architecture, and JWT-based au
  
 ### Edit Product
 ![Edit Product](screenshots/edit.png)
+
+### Cart
+![Cart](screenshots/cart.png)
  
 ---
  
@@ -72,14 +75,17 @@ The app uses **JWT tokens** stored in HTTP cookies to identify users across requ
 3. 🛡 Every protected route passes through `RequireAuth` middleware that validates the token.
 4. 🚪 On logout, the cookie is cleared from the browser.
 ---
- 
-## 🚧 Coming Soon
- 
-The following features are planned for future releases:
- 
-- 🖼 **Product cards with photo support** — attach and display an image for each product.
-- 🛒 **User-linked shopping cart** — each user will have their own persistent cart with item quantities.
-- 🐳 **Docker support** — `Dockerfile` and `docker-compose.yml` for easy containerised deployment.
+
+## 🛒 Shopping Cart
+
+Each user has their own persistent cart linked to their account.
+
+**How it works:**
+1. 🛍 On the home page, each product has an **Add** button — clicking it adds the item to the cart.
+2. ➕➖ Once in the cart, quantity can be increased or decreased directly from the product card.
+3. 🗑 Decreasing quantity to 0 removes the item from the cart automatically.
+4. 📋 The cart page shows all items, individual prices, and the total sum.
+
 ---
  
 # 🧱 Tech Stack
@@ -117,10 +123,12 @@ shop-server/
 │   ├── config/
 │   │   └── config.go
 │   ├── handlers/
+│   │   ├── cart.go
 │   │   ├── createProduct.go
 │   │   ├── deleteProduct.go
 │   │   ├── getProduct.go
 │   │   ├── handler.go
+│   │   ├── helpers.go
 │   │   ├── home.go
 │   │   ├── login.go
 │   │   ├── logout.go
@@ -136,6 +144,7 @@ shop-server/
 │   │   └── storage.db
 │   └── templates/
 │       ├── base.html
+│       ├── cart.html
 │       ├── edit.html
 │       ├── home.html
 │       ├── login.html
@@ -144,21 +153,26 @@ shop-server/
 │   ├── css/
 │   │   ├── auth.css
 │   │   ├── base.css
+│   │   ├── cart.css
 │   │   ├── edit.css
 │   │   └── home.css
 │   └── icons/
+│       ├── cart.svg
 │       └── logout.svg
 ├── screenshots/
 │   ├── login.png
 │   ├── register.png
 │   ├── home.png
-│   └── edit.png
+│   ├── edit.png
+│   └── cart.png
 ├── .env
 ├── .env.example
 ├── .gitignore
+├── docker-compose.yml
+├── Dockerfile
 ├── go.mod
 ├── go.sum
-└── Makefile
+├── Makefile
 └── README.md
 ```
  
@@ -184,15 +198,14 @@ SQLite database with three tables:
 | name   | TEXT    | Product name (UNIQUE, NOT NULL)      |
 | price  | INTEGER | Price in units (NOT NULL, CHECK > 0) |
  
-**`cart_items`** *(schema ready, not yet implemented)*
- 
+**`cart_items`**
+
 | Column     | Type    | Description                         |
 | ---------- | ------- | ----------------------------------- |
-| id         | INTEGER | Primary key (AUTOINCREMENT)         |
 | user_id    | INTEGER | FK → users(id) ON DELETE CASCADE    |
 | product_id | INTEGER | FK → products(id) ON DELETE CASCADE |
 | quantity   | INTEGER | Item count (NOT NULL, CHECK > 0)    |
-|            |         | UNIQUE(user_id, product_id)         |
+|            |         | PRIMARY KEY (user_id, product_id)   |
  
 ---
  
@@ -221,6 +234,7 @@ Make sure you have the following installed:
 - **Go** (version 1.21+ recommended)
 - **SQLite3** (for database)
 - **Make** (optional, for `make` commands)
+- **Docker** (optional)
 ### 🔑 Environment Variables
  
 Create a `.env` file in the project root:
@@ -260,6 +274,12 @@ go run ./cmd/main.go
 - Using Make (loads `.env` automatically):
 ```bash
 make service-run
+```
+
+- Using Docker:
+```bash
+make docker-up     # Start the Docker container
+make docker-down   # Stop the Docker container
 ```
  
 4. **Access the web interface:**
