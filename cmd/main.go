@@ -37,6 +37,7 @@ func main() {
 	templates["login"]    = template.Must(template.ParseFiles("internal/templates/base.html", "internal/templates/login.html"))
 	templates["home"]     = template.Must(template.ParseFiles("internal/templates/base.html", "internal/templates/home.html"))
 	templates["edit"]     = template.Must(template.ParseFiles("internal/templates/base.html", "internal/templates/edit.html"))
+	templates["cart"] = template.Must(template.ParseFiles("internal/templates/base.html", "internal/templates/cart.html"))
 	logg.Info("templates loaded successfully")
 
 	h := handlers.NewHandler(storage, logg, templates)
@@ -54,9 +55,13 @@ func main() {
 	protected := http.NewServeMux()
 	protected.HandleFunc("/", h.HomeHandler)
 	protected.HandleFunc("GET /products/{id}/edit", h.ShowEditProductFormHandler)
+	protected.HandleFunc("GET /cart", h.CartHandler)
 	protected.HandleFunc("POST /products", h.CreateProductHandler)
 	protected.HandleFunc("POST /products/{id}/edit", h.UpdateProductHandler)
 	protected.HandleFunc("POST /products/{id}/delete", h.DeleteProductHandler)
+	protected.HandleFunc("POST /cart/add", h.AddToCartHandler)
+	protected.HandleFunc("POST /cart/decrease", h.DecreaseCartItemHandler)
+	protected.HandleFunc("POST /cart/increase", h.IncreaseCartItemHandler)
 	mux.Handle("/", auth.RequireAuth(protected))
 
 	logg.Info("starting HTTP server", "address", cfg.Address)

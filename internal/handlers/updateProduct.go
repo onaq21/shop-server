@@ -65,7 +65,5 @@ func (h *Handler) UpdateProductHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	h.logger.Info("Product updated successfully", "fn", fn, "product_id", id)
-
 	http.Redirect(w, r, "/", http.StatusSeeOther)
-	h.logger.Info("Redirect success", "fn", fn)
 }

@@ -22,16 +22,16 @@ func (h *Handler) CreateProductHandler(w http.ResponseWriter, r *http.Request) {
     return
 	}
 
-	priceString := r.FormValue("price")
-	if priceString == "" {
+	priceStr := r.FormValue("price")
+	if priceStr == "" {
 		h.logger.Error("Missing required field 'price'", "fn", fn)
     http.Error(w, "Field 'price' is required", http.StatusBadRequest)
     return
 	}
 
-	price, err := strconv.Atoi(priceString)
+	price, err := strconv.Atoi(priceStr)
 	if err != nil {
-		h.logger.Error("invalid price value", "fn", fn, "price", priceString, "err", err)
+		h.logger.Error("invalid price value", "fn", fn, "price", priceStr, "err", err)
 		http.Error(w, "Price must be a positive integer", http.StatusBadRequest)
 		return
 	}
@@ -64,7 +64,5 @@ func (h *Handler) CreateProductHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	h.logger.Info("product created successfully", "fn", fn, "product_id", id, "product_name", name)
-	
 	http.Redirect(w, r, "/", http.StatusSeeOther)
-	h.logger.Info("Redirect success", "fn", fn)
 }

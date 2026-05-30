@@ -4,15 +4,16 @@ import (
 	"net/http"
 )
 
-func UserIsLoggedIn(r *http.Request) bool {
+func AuthenticateRequest(r *http.Request) (int, error) {
 	cookie, err := r.Cookie("auth_token")
 	if err != nil {
-		return false
+		return 0, err
 	}
 
-	_, err = ParseJWT(cookie.Value)
+	userID, err := ParseJWT(cookie.Value)
 	if err != nil {
-		return false
+		return 0, err
 	}
-	return true
+	
+	return userID, nil
 }

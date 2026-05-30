@@ -1,0 +1,50 @@
+{{define "title"}}Cart{{end}}
+
+{{define "styles"}}
+<link rel="stylesheet" href="/static/css/cart.css">
+{{end}}
+
+{{define "content"}}
+<div class="cart-container">
+  <h1 class="cart-title">Your Cart</h1>
+
+  {{if .Items}}
+    <div class="cart-list">
+      {{range .Items}}
+        <div class="cart-item">
+          <div class="cart-info">
+            <h3 class="cart-name">{{.Name}}</h3>
+          </div>
+          <div class="cart-controls">
+            <form method="POST" action="/cart/decrease">
+              <input type="hidden" name="product_id" value="{{.ID}}">
+              <button type="submit">−</button>
+            </form>
+            <span class="qty">{{.Quantity}}</span>
+            <form method="POST" action="/cart/increase">
+              <input type="hidden" name="product_id" value="{{.ID}}">
+              <button type="submit">+</button>
+            </form>
+            <span class="item-total">${{.Price}}</span>
+          </div>
+        </div>
+      {{end}}
+    </div>
+
+    <div class="cart-summary">
+      <span class="summary-label">Total</span>
+      <span class="summary-total">${{.Total}}</span>
+    </div>
+
+    <div class="cart-footer">
+      <a href="/" class="back-btn">← Back to shop</a>
+    </div>
+
+  {{else}}
+    <div class="empty-cart">
+      <p>Your cart is empty 🛒</p>
+      <a href="/" class="back-btn">Go shopping</a>
+    </div>
+  {{end}}
+</div>
+{{end}}

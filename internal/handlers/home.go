@@ -8,9 +8,18 @@ import (
 func (h *Handler) HomeHandler(w http.ResponseWriter, r *http.Request) {
 	const fn = "internal.handlers.Home"
 
-	query := `SELECT * FROM products ORDER BY id`
+	query := `SELECT products.*, COALESCE(cart_items.quantity, 0) FROM products
+						LEFT JOIN cart_items ON cart_items.product_id = products.id
+						AND cart_items.user_id = ?`
 
-	rows, err := h.storage.DB.Query(query)
+	userID, err := getUserID(r)
+	if err != nil {
+		h.logger.Error("Unauthorized user", "fn", fn, "err", err)
+		http.Error(w, err.Error(), http.StatusUnauthorized)
+		return
+	}
+
+	rows, err := h.storage.DB.Query(query, userID)
 	if err != nil {
 		h.logger.Error("Select db error", "fn", fn, "query", query, "err", err)
 		http.Error(w, "Select db error: " + err.Error(), http.StatusInternalServerError)
@@ -22,7 +31,7 @@ func (h *Handler) HomeHandler(w http.ResponseWriter, r *http.Request) {
 
 	for rows.Next() {
 		var product product.Product
-		if err := rows.Scan(&product.ID, &product.Name, &product.Price); err != nil {
+		if err := rows.Scan(&product.ID, &product.Name, &product.Price, &product.Quantity); err != nil {
 			h.logger.Error("Scan row error", "fn", fn, "err", err)
 			http.Error(w, "Scan error: " + err.Error(), http.StatusInternalServerError)
 			return

@@ -8,41 +8,62 @@
 <div class="top-bar">
   <form action="/products" method="POST" class="form-create">
     <input name="name" placeholder="Product name" required>
+
     <div class="input-symbol">
       <span class="symbol">$</span>
       <input type="number" name="price" placeholder="Price" required>
     </div>
+
     <button type="submit">Create</button>
   </form>
 
-  <form method="POST" action="/logout" class="logout-form">
-    <button class="logout-btn" title="Logout">
-      <img src="/static/icons/logout.svg" width="30">
-    </button>
-  </form>
+  <div class="top-actions">
+    <a href="/cart" class="cart-btn" title="Cart">
+      <img src="/static/icons/cart.svg" width="30">
+    </a>
+
+    <form method="POST" action="/logout" class="logout-form">
+      <button class="logout-btn" title="Logout">
+        <img src="/static/icons/logout.svg" width="30">
+      </button>
+    </form>
+  </div>
 </div>
 
 <div class="products-grid">
   {{range .}}
     <div class="product-card">
-
       <h3>{{.Name}}</h3>
       <p class="price">{{.Price}}</p>
-
       <div class="card-actions">
 
-        <a href="/products/{{.ID}}/edit" class="edit-btn" title="Edit">
-          ✎
-        </a>
+        <a href="/products/{{.ID}}/edit" class="edit-btn" title="Edit">✎</a>
 
         <form method="POST" action="/products/{{.ID}}/delete">
-          <button class="delete-btn" title="Delete">
-            🗑
-          </button>
+          <button class="delete-btn" title="Delete">🗑</button>
         </form>
 
-      </div>
+        {{if eq .Quantity 0}}
+          <form method="POST" action="/cart/add">
+            <input type="hidden" name="product_id" value="{{.ID}}">
+            <button type="submit">Add</button>
+          </form>
+        {{else}}
+          <div class="qty-controls">
+            <form method="POST" action="/cart/decrease">
+              <input type="hidden" name="product_id" value="{{.ID}}">
+              <button type="submit">-</button>
+            </form>
 
+            <span>{{.Quantity}}</span>
+            
+            <form method="POST" action="/cart/increase">
+              <input type="hidden" name="product_id" value="{{.ID}}">
+              <button type="submit">+</button>
+            </form>
+          </div>
+        {{end}}
+      </div>
     </div>
   {{else}}
     <div class="no-products">

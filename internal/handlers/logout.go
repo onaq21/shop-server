@@ -16,6 +16,5 @@ func (h *Handler) LogoutHandler(w http.ResponseWriter, r *http.Request) {
 	})
 
 	h.logger.Info("user logged out", "fn", fn)
-
 	http.Redirect(w, r, "/login", http.StatusSeeOther)
 }

@@ -1,13 +1,19 @@
 package auth
 
-import "net/http"
+import (
+	"net/http"
+	"context"
+)
 
 func RequireAuth(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if ok := UserIsLoggedIn(r); !ok {
+		userID, err := AuthenticateRequest(r)
+		if err != nil {
 			http.Redirect(w, r, "/login", http.StatusSeeOther)
 			return
 		}
-		next.ServeHTTP(w, r)
+
+		ctx := context.WithValue(r.Context(), "user_id", userID)
+		next.ServeHTTP(w, r.WithContext(ctx))
 	})
 }

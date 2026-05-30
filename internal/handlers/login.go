@@ -8,17 +8,27 @@ import (
 	"github.com/onaq21/shop-server/internal/auth"
 )
 
+type LoginPageData struct {
+  Error string
+}
+
 func (h *Handler) ShowLoginFormHandler(w http.ResponseWriter, r *http.Request) {
 	const fn = "internal.handlers.LoginForm"
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := h.templates["login"].ExecuteTemplate(w, "base.html", nil); err != nil {
+	if err := h.templates["login"].ExecuteTemplate(w, "base.html", LoginPageData{}); err != nil {
 		h.logger.Error("template execution error", "fn", fn, "err", err)
 		http.Error(w, "Template execution error: " + err.Error(), http.StatusInternalServerError)
 		return
 	}
 
 	h.logger.Info("ShowLoginForm executed successfully", "fn", fn)
+}
+
+func (h *Handler) renderLoginError(w http.ResponseWriter, msg string) {
+  w.Header().Set("Content-Type", "text/html; charset=utf-8")
+  w.WriteHeader(http.StatusUnauthorized)
+  h.templates["login"].ExecuteTemplate(w, "base.html", LoginPageData{Error: msg})
 }
 
 func (h *Handler) LoginUserHandler(w http.ResponseWriter, r *http.Request) {
@@ -31,18 +41,16 @@ func (h *Handler) LoginUserHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	email := r.FormValue("email")
-	if email == "" {
-		h.logger.Error("Missing required field 'email'", "fn", fn)
-    http.Error(w, "Field 'email' is required", http.StatusBadRequest)
+  if email == "" {
+    h.renderLoginError(w, "Email is required")
     return
-	}
+  }
 
-	pattern := regexp.MustCompile(`^[\w.+-]+@[a-z]{2,8}\.[a-z]{2,8}$`)
-	if !pattern.MatchString(email) {
-    h.logger.Error("Invalid email format", "fn", fn, "email", email)
-    http.Error(w, "Invalid email address", http.StatusBadRequest)
+  pattern := regexp.MustCompile(`^[\w.+-]+@[a-z]{2,8}\.[a-z]{2,8}$`)
+  if !pattern.MatchString(email) {
+    h.renderLoginError(w, "Invalid email address")
     return
-	}
+  }
 
 	query := `SELECT id, password_hash FROM users WHERE email = ?`
 
@@ -54,28 +62,27 @@ func (h *Handler) LoginUserHandler(w http.ResponseWriter, r *http.Request) {
 	)
 
 	if err := row.Scan(&id, &pass_hash); err != nil {
-		if err == sql.ErrNoRows {
-			h.logger.Error("Invalid email", "fn", fn, "err", err)
-			http.Error(w, "Invalid email or password", http.StatusUnauthorized)
-		} else {
-			h.logger.Error("Query error", "fn", fn, "query", query,"err", err)
-			http.Error(w, "Query error: " + err.Error(), http.StatusInternalServerError)
-		}
-		return
-	}
-
-	password := r.FormValue("password")
-	if password == "" {
-		h.logger.Error("Missing required field 'password'", "fn", fn)
-    http.Error(w, "Field 'password' is required", http.StatusBadRequest)
+    if err == sql.ErrNoRows {
+      h.logger.Error("Invalid email", "fn", fn, "err", err)
+      h.renderLoginError(w, "Invalid email or password")
+    } else {
+      h.logger.Error("Query error", "fn", fn, "err", err)
+      http.Error(w, "Query error: "+err.Error(), http.StatusInternalServerError)
+    }
     return
-	}
+  }
 
-	if err := bcrypt.CompareHashAndPassword([]byte(pass_hash), []byte(password)); err != nil {
-		h.logger.Warn("invalid login attempt", "fn", fn, "email", email, "err", err)
-		http.Error(w, "Invalid email or password", http.StatusUnauthorized)
+  password := r.FormValue("password")
+  if password == "" {
+    h.renderLoginError(w, "Password is required")
     return
-	}
+  }
+
+  if err := bcrypt.CompareHashAndPassword([]byte(pass_hash), []byte(password)); err != nil {
+    h.logger.Warn("invalid login attempt", "fn", fn, "email", email)
+    h.renderLoginError(w, "Invalid email or password")
+    return
+  }
 
 	token, err := auth.GenerateJWT(id)
 	if err != nil {
@@ -93,7 +100,5 @@ func (h *Handler) LoginUserHandler(w http.ResponseWriter, r *http.Request) {
 	})
 
 	h.logger.Info("User login successfully", "fn", fn, "user_id", id, "email", email)
-	
 	http.Redirect(w, r, "/", http.StatusSeeOther)
-	h.logger.Info("Redirect success", "fn", fn)
 }
